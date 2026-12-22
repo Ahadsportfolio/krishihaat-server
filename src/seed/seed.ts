@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import { getAuth } from "../config/auth.js";
+import { connectDB } from "../config/db.js";
 import { env } from "../config/env.js";
 import { Crop } from "../modules/crop/crop.model.js";
 import { Batch } from "../modules/batch/batch.model.js";
@@ -173,7 +175,7 @@ function daysFromNow(days: number) {
   return date;
 }
 
-async function ensureAccounts(auth: typeof import("../config/auth.js").auth) {
+async function ensureAccounts(auth: Awaited<ReturnType<typeof getAuth>>) {
   for (const account of accountFixtures) {
     const existingUser = await User.findOne({ email: account.email }).select("_id").lean();
     if (!existingUser) {
@@ -218,9 +220,9 @@ async function seed() {
     throw new Error("MONGODB_URI is required to seed the demo data");
   }
 
-  await mongoose.connect(env.MONGODB_URI);
+  await connectDB();
   try {
-    const { auth } = await import("../config/auth.js");
+    const auth = await getAuth();
     await ensureAccounts(auth);
 
     const crops = new Map<string, { _id: mongoose.Types.ObjectId }>();

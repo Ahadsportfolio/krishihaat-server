@@ -1,15 +1,20 @@
-import { connectDatabase } from "./config/db.js";
+import { connectDB } from "./config/db.js";
 import { env } from "./config/env.js";
+import { app } from "./app.js";
 
-async function startServer(): Promise<void> {
-  await connectDatabase();
-  const { app } = await import("./app.js");
-  app.listen(env.PORT, () => {
-    console.log(`KrishiHaat server running on port ${env.PORT}`);
+export { app };
+export default app;
+
+if (process.env.VERCEL !== "1") {
+  async function startServer(): Promise<void> {
+    await connectDB();
+    app.listen(env.PORT, () => {
+      console.log(`KrishiHaat server running on port ${env.PORT}`);
+    });
+  }
+
+  startServer().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exit(1);
   });
 }
-
-startServer().catch((error) => {
-  console.error("Failed to start server:", error);
-  process.exit(1);
-});

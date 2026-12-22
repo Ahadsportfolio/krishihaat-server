@@ -1,84 +1,108 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import mongoose from "mongoose";
+import { connectDB } from "./db.js";
 import { env } from "./env.js";
 
-const database = mongoose.connection.db;
-
-if (!database) {
-  throw new Error("MongoDB must be connected before BetterAuth is initialized");
-}
-if (!env.BETTER_AUTH_SECRET) {
-  throw new Error("BETTER_AUTH_SECRET is required to initialize BetterAuth");
-}
-if (!env.JWT_SECRET) {
-  throw new Error("JWT_SECRET is required to initialize authentication");
-}
-
-export const auth = betterAuth({
-  database: mongodbAdapter(database),
-  baseURL: env.BETTER_AUTH_URL,
-  secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: [env.CLIENT_URL, "http://localhost:3000"],
-  emailAndPassword: {
-    enabled: true,
-  },
-  socialProviders: {
-    google: {
-      clientId: env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: env.GOOGLE_CLIENT_SECRET ?? "",
+function createAuth(
+  database: NonNullable<typeof mongoose.connection.db>,
+  secret: string,
+) {
+  return betterAuth({
+    database: mongodbAdapter(database),
+    baseURL: env.BETTER_AUTH_URL,
+    secret,
+    trustedOrigins: [env.CLIENT_URL, "http://localhost:3000"],
+    emailAndPassword: {
+      enabled: true,
     },
-  },
-  user: {
-    additionalFields: {
-      role: {
-        type: "string",
-        required: false,
-        defaultValue: "user",
-        input: true,
-      },
-      phone: {
-        type: "string",
-        required: false,
-        defaultValue: "",
-        input: true,
-      },
-      district: {
-        type: "string",
-        required: false,
-        defaultValue: "",
-        input: true,
-      },
-      address: {
-        type: "string",
-        required: false,
-        defaultValue: "",
-        input: true,
-      },
-      farmName: {
-        type: "string",
-        required: false,
-        defaultValue: "",
-        input: true,
-      },
-      isVerified: {
-        type: "boolean",
-        required: false,
-        defaultValue: false,
-        input: false,
+    socialProviders: {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID ?? "",
+        clientSecret: env.GOOGLE_CLIENT_SECRET ?? "",
       },
     },
-  },
-  databaseHooks: {
     user: {
-      create: {
-        before: async (user) => ({
-          data: {
-            ...user,
-            role: user.role === "operator" ? "operator" : "user",
-          },
-        }),
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "user",
+          input: true,
+        },
+        phone: {
+          type: "string",
+          required: false,
+          defaultValue: "",
+          input: true,
+        },
+        district: {
+          type: "string",
+          required: false,
+          defaultValue: "",
+          input: true,
+        },
+        address: {
+          type: "string",
+          required: false,
+          defaultValue: "",
+          input: true,
+        },
+        farmName: {
+          type: "string",
+          required: false,
+          defaultValue: "",
+          input: true,
+        },
+        isVerified: {
+          type: "boolean",
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
       },
     },
-  },
-});
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({
+            data: {
+              ...user,
+              role: user.role === "operator" ? "operator" : "user",
+            },
+          }),
+        },
+      },
+    },
+  });
+}
+
+let authInstance: ReturnType<typeof createAuth> | undefined;
+
+export async function getAuth() {
+  if (authInstance) {
+    return authInstance;
+  }
+
+  await connectDB();
+
+  if (authInstance) {
+    return authInstance;
+  }
+
+  if (!env.BETTER_AUTH_SECRET) {
+    throw new Error("BETTER_AUTH_SECRET is required to initialize BetterAuth");
+  }
+  if (!env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is required to initialize authentication");
+  }
+
+  const database = mongoose.connection.db;
+  if (!database) {
+    throw new Error("MongoDB connection is unavailable for BetterAuth");
+  }
+
+  authInstance = createAuth(database, env.BETTER_AUTH_SECRET);
+
+  return authInstance;
+}

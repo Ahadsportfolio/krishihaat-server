@@ -1,11 +1,12 @@
 import type { RequestHandler } from "express";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../../config/auth.js";
+import { getAuth } from "../../config/auth.js";
 import { signAccessToken } from "../../utils/jwt.js";
 import { User } from "./user.model.js";
 
 export const issueJwt: RequestHandler = async (req, res, next) => {
   try {
+    const auth = await getAuth();
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
