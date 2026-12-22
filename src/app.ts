@@ -1,8 +1,12 @@
 import cors from "cors";
 import express from "express";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./config/auth.js";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { notFound } from "./middlewares/notFound.js";
+import { issueJwt } from "./modules/user/auth.controller.js";
+import { userRouter } from "./modules/user/user.route.js";
 
 export const app = express();
 
@@ -24,12 +28,17 @@ app.use(
   }),
 );
 
+app.post("/api/auth/jwt", issueJwt);
+app.all("/api/auth/*", toNodeHandler(auth));
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
+
+app.use("/api/users", userRouter);
 
 app.use(notFound);
 app.use(errorHandler);
