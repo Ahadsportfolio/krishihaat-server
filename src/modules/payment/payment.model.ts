@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose";
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 const paymentStatus = ["VALID", "FAILED", "CANCELLED"] as const;
 
@@ -19,9 +19,9 @@ const paymentSchema = new Schema(
   { timestamps: true, collection: "payments" },
 );
 
-paymentSchema.index({ tranId: 1 });
+paymentSchema.index({ tranId: 1 }, { unique: true });
 paymentSchema.index({ buyerEmail: 1, createdAt: -1 });
 
 export type Payment = InferSchemaType<typeof paymentSchema>;
-export const Payment =
-  models.Payment || model<Payment>("Payment", paymentSchema);
+export const Payment: Model<Payment> =
+  (models.Payment as Model<Payment> | undefined) ?? model<Payment>("Payment", paymentSchema);

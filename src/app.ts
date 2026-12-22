@@ -6,9 +6,12 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { notFound } from "./middlewares/notFound.js";
 import { adminRouter } from "./modules/admin/admin.route.js";
+import { aiRouter } from "./modules/ai/ai.route.js";
 import { batchRouter } from "./modules/batch/batch.route.js";
 import { cropRouter } from "./modules/crop/crop.route.js";
+import { orderRouter } from "./modules/order/order.route.js";
 import { operatorRouter } from "./modules/operator/operator.route.js";
+import { paymentRouter } from "./modules/payment/payment.route.js";
 import { issueJwt } from "./modules/user/auth.controller.js";
 import { userRouter } from "./modules/user/user.route.js";
 
@@ -45,6 +48,9 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/users", userRouter);
 app.use("/api/crops", cropRouter);
 app.use("/api/batches", batchRouter);
+app.use("/api/orders", orderRouter);
+app.use("/api", paymentRouter);
+app.use("/api/ai", aiRouter);
 app.use("/api/operator", operatorRouter);
 app.use("/api/admin", adminRouter);
 

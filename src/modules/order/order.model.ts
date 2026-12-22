@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose";
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 const orderStatus = [
   "pending",
@@ -8,7 +8,7 @@ const orderStatus = [
   "failed",
   "cancelled",
 ] as const;
-const paymentStatus = ["unpaid", "paid", "refund_pending"] as const;
+const paymentStatus = ["unpaid", "processing", "paid", "refund_pending"] as const;
 
 const orderSchema = new Schema(
   {
@@ -39,5 +39,5 @@ orderSchema.index({ tranId: 1 }, { unique: true });
 orderSchema.index({ buyerEmail: 1, createdAt: -1 });
 
 export type Order = InferSchemaType<typeof orderSchema>;
-export const Order =
-  models.Order || model<Order>("Order", orderSchema);
+export const Order: Model<Order> =
+  (models.Order as Model<Order> | undefined) ?? model<Order>("Order", orderSchema);
