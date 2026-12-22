@@ -1,65 +1,108 @@
 # KrishiHaat Server
 
-KrishiHaat is a farm-to-home harvest pre-order marketplace for Bangladesh. This Express API provides authentication, crop and batch management, buyer orders, SSLCommerz payments, analytics, and a Gemini-powered assistant grounded in live marketplace data.
+The KrishiHaat server is an Express and TypeScript API for a farm-to-home harvest pre-order platform. It provides authentication, crops, batches, orders, SSLCommerz payments, role dashboards, analytics, and a Gemini-powered Harvest Assistant.
 
-## Live service
+## Live Deployment
 
-- Client: `https://<your-client-domain>`
-- Server API: `https://<your-server-domain>`
-- Health check: `https://<your-server-domain>/api/health`
-- GitHub repositories: add the client and server repository URLs before submission.
-
-## Demo accounts
-
-Run `npm run seed` after configuring MongoDB and BetterAuth. These dedicated demo accounts use **`HarvestDemo2026!`**.
-
-| Role | Email |
+| Resource | URL |
 | --- | --- |
-| Admin | `admin@krishihaat.demo` |
-| Verified operator | `barind@krishihaat.demo` |
-| Verified operator | `sundarbans@krishihaat.demo` |
-| Buyer | `buyer.one@krishihaat.demo` |
-| Buyer | `buyer.two@krishihaat.demo` |
-| Unverified operator (verification-flow demo) | `pending.operator@krishihaat.demo` |
+| Client | https://ahadsportfolio-krishihaat-client.vercel.app |
+| Server API | https://krishihaat-server-iota.vercel.app |
+| Health check | https://krishihaat-server-iota.vercel.app/api/health |
+| Server repository | https://github.com/Ahadsportfolio/krishihaat-server |
+| Client repository | https://github.com/Ahadsportfolio/krishihaat-client |
 
-The idempotent seed creates eight crops, 15 batches, and five paid demo orders with corresponding `VALID` payment records.
+## Demo Accounts
 
-## Features and assignment challenges
+All accounts use the dedicated password `HarvestDemo2026!`.
 
-- Modular Express/TypeScript API backed by MongoDB and Mongoose, with BetterAuth sessions and JWT role middleware.
-- Operators manage their own harvests; only verified operators can publish batches. Admins manage crops and operator verification.
-- Buyers can pre-order produce and review order/payment history. Admin and operator dashboards are supported with aggregation-based statistics.
-- Server-side Gemini Harvest Assistant uses current crops and available batches to ground recommendations in marketplace data. Gemini credentials stay on the server.
-- SSLCommerz callbacks validate transactions with the gateway before updating orders or inventory.
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@krishihaat.demo` | `HarvestDemo2026!` |
+| Verified operator | `barind@krishihaat.demo` | `HarvestDemo2026!` |
+| Verified operator | `sundarbans@krishihaat.demo` | `HarvestDemo2026!` |
+| User / buyer | `buyer.one@krishihaat.demo` | `HarvestDemo2026!` |
+| User / buyer | `buyer.two@krishihaat.demo` | `HarvestDemo2026!` |
+| Unverified operator | `pending.operator@krishihaat.demo` | `HarvestDemo2026!` |
 
-### Challenge 1 — Server-side search, filtering, and sorting
+Run `npm run seed` to create or safely refresh the demo accounts and marketplace data.
 
-The batches endpoint applies search, category/district filters, and sorting in MongoDB.
+## Features
 
-### Challenge 2 — Token and role authorization
+- MongoDB/Mongoose data for crops, batches, orders, payments, and users
+- BetterAuth sessions and signed JWT role authorization
+- Public batch discovery with MongoDB search, filters, sorting, and pagination
+- Verified-operator batch creation and batch lifecycle management
+- Buyer order and payment history
+- Admin crop, user, batch, payment, and analytics management
+- MongoDB aggregation statistics and Recharts-ready chart data
+- Server-side Gemini assistant grounded in live crops and batches
+- SSLCommerz initialization, validation, callbacks, and payment records
+- Server-side order total calculation
+- Atomic inventory reservation after successful payment validation
 
-Protected endpoints validate the bearer JWT and verify the user's current role from the database. Public registration is restricted to buyer and operator roles.
+## Assignment Challenges
 
-### Challenge 3 — Server-side pagination
+| Challenge | Implementation |
+| --- | --- |
+| 1 — Public search/filter/sort | Query parameters are applied through MongoDB in the public batch endpoint |
+| 2 — Authentication and roles | BetterAuth session plus `verifyToken`, `verifyUser`, `verifyOperator`, and `verifyAdmin` |
+| 3 — Pagination | Nine-item MongoDB pages with page metadata |
+| 4 — Overselling prevention | Conditional `Batch.findOneAndUpdate` atomically decrements stock; failure sets cancellation and refund-pending status |
 
-Batch results use nine items per page and return page metadata. The client keeps the selected page and filters in the URL.
+## Architecture
 
-### Challenge 4 — Atomic inventory decrement
+```text
+src/
+├── config/              # Environment, database, and BetterAuth
+├── middlewares/         # JWT and role authorization
+├── modules/
+│   ├── admin/
+│   ├── ai/
+│   ├── batch/
+│   ├── crop/
+│   ├── operator/
+│   ├── order/
+│   ├── payment/
+│   └── user/
+├── seed/                # Idempotent demo data
+├── types/               # Express declarations
+└── utils/               # Shared helpers
+```
 
-Successful payment handling uses a conditional `Batch.findOneAndUpdate` decrement. If the requested quantity is no longer available, the order is cancelled with `refund_pending` while its validated `VALID` payment record is retained.
+Each feature module separates routes, controllers, services, and Mongoose models where applicable.
 
-## Main server packages
+## Tech Stack
 
-- Express 4, TypeScript, Node.js
-- Mongoose 8, MongoDB
-- BetterAuth and JSON Web Token
-- Google GenAI SDK (`@google/genai`) for the server-side assistant
-- Zod, CORS, dotenv
-- Development/build tools: `tsx`, TypeScript, and Node/Express/CORS/JWT type packages
+- Node.js and Express
+- TypeScript
+- MongoDB and Mongoose
+- BetterAuth
+- JSON Web Token
+- Zod
+- CORS and dotenv
+- Google Gemini via `@google/genai`
+- SSLCommerz sandbox integration
 
-## Local setup
+## Main API Groups
 
-Requirements: Node.js 20+ and a MongoDB database.
+- `GET /api/health`
+- `/api/auth/*` — BetterAuth
+- `/api/users/*` — authenticated profile
+- `/api/crops/*` — public listing and admin management
+- `/api/batches/*` — public discovery and operator management
+- `/api/orders/*` — buyer pre-orders
+- `/api/payments/*` — buyer payment history
+- `/api/operator/*` — operator analytics
+- `/api/admin/*` — admin analytics and management
+- `/api/ai/*` — server-grounded Gemini assistant
+- `/api/payment/*` — SSLCommerz callbacks
+
+All protected APIs require `Authorization: Bearer <jwt>` and the appropriate role middleware. Public registration cannot assign the `admin` role.
+
+## Local Setup
+
+**Requirements:** Node.js 20+, MongoDB, and optional SSLCommerz/Gemini sandbox credentials.
 
 1. Install dependencies:
 
@@ -67,23 +110,51 @@ Requirements: Node.js 20+ and a MongoDB database.
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and configure `MONGODB_URI`, `BETTER_AUTH_SECRET`, `JWT_SECRET`, `SERVER_URL`, `CLIENT_URL`, and `BETTER_AUTH_URL`. Generate both auth secrets with cryptographically secure randomness and at least 32 characters. The Gemini assistant requires `GEMINI_API_KEY`; SSLCommerz checkout requires sandbox store credentials. Do not put server credentials in the client environment.
+2. Copy the server environment template:
 
-3. Seed demo users and marketplace data (the script is safe to rerun):
+   ```bash
+   copy ..\templates\server.env.example .env
+   ```
+
+3. Configure the required variables:
+
+   ```dotenv
+   NODE_ENV=development
+   PORT=5000
+   SERVER_URL=http://localhost:5000
+   CLIENT_URL=http://localhost:3000
+   BETTER_AUTH_URL=http://localhost:5000
+   MONGODB_URI=your_mongodb_connection_string
+   BETTER_AUTH_SECRET=your_long_random_secret
+   JWT_SECRET=your_separate_long_random_secret
+   JWT_EXPIRES_IN=7d
+   GEMINI_API_KEY=your_server_only_gemini_key
+   SSLCOMMERZ_STORE_ID=your_sandbox_store_id
+   SSLCOMMERZ_STORE_PASSWORD=your_sandbox_store_password
+   SSLCOMMERZ_IS_LIVE=false
+   ```
+
+4. Seed the database:
 
    ```bash
    npm run seed
    ```
 
-4. Start the API:
+5. Start the API:
 
    ```bash
    npm run dev
    ```
 
-5. Check `http://localhost:5000/api/health`.
+6. Verify:
 
-Useful checks and production build:
+   ```text
+   http://localhost:5000/api/health
+   ```
+
+Never place server secrets or `NEXT_PUBLIC_*` variables in the client repository.
+
+## Validation
 
 ```bash
 npm run typecheck
@@ -91,6 +162,14 @@ npm run build
 npm start
 ```
 
-Set SSLCommerz `success_url`, `fail_url`, and `cancel_url` through `SERVER_URL`. Configure `CLIENT_URL` to the deployed client origin for CORS and BetterAuth trusted origins.
+## Production Configuration
 
-See [the client README](../client/README.md) for frontend setup and demo login details.
+- Set `CLIENT_URL` to the deployed client origin.
+- Set `SERVER_URL` to the deployed server origin.
+- Set `BETTER_AUTH_URL` to the deployed server origin.
+- Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_AUTH_URL` in the client deployment.
+- Configure both Vercel applications and redeploy after environment changes.
+- Keep SSLCommerz callback URLs on `SERVER_URL`.
+- Configure CORS and BetterAuth trusted origins for the client origin.
+
+See the [client README](../client/README.md) for frontend setup and demo login details.
