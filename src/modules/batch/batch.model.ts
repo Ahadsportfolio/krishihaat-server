@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema, model, type InferSchemaType, type Model } from "mongoose";
 
 export const batchStatusValues = ["open", "dispatched", "delivered", "cancelled"] as const;
 
@@ -27,10 +27,9 @@ const batchSchema = new Schema(
 
 batchSchema.index({ status: 1, harvestDate: 1 });
 batchSchema.index({ category: 1, district: 1 });
-batchSchema.index({ operatorEmail: 1 });
 batchSchema.index({ pricePerKg: 1 });
 batchSchema.index({ title: "text", cropName: "text" });
 
 export type Batch = InferSchemaType<typeof batchSchema>;
 export const Batch: Model<Batch> =
-  (models.Batch as Model<Batch> | undefined) ?? model<Batch>("Batch", batchSchema);
+  (mongoose.models.Batch as Model<Batch> | undefined) ?? model<Batch>("Batch", batchSchema);

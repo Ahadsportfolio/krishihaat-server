@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema, model, type InferSchemaType, type Model } from "mongoose";
 
 const orderStatus = [
   "pending",
@@ -35,9 +35,8 @@ const orderSchema = new Schema(
   { timestamps: true, collection: "orders" },
 );
 
-orderSchema.index({ tranId: 1 }, { unique: true });
 orderSchema.index({ buyerEmail: 1, createdAt: -1 });
 
 export type Order = InferSchemaType<typeof orderSchema>;
 export const Order: Model<Order> =
-  (models.Order as Model<Order> | undefined) ?? model<Order>("Order", orderSchema);
+  (mongoose.models.Order as Model<Order> | undefined) ?? model<Order>("Order", orderSchema);

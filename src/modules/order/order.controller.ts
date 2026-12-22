@@ -13,7 +13,7 @@ const createOrderSchema = z.object({
   deliveryAddress: z.string().trim().min(3).max(300),
   deliveryDistrict: z.string().trim().min(1).max(100),
   quantityKg: z.number().finite().int().positive(),
-}).strict();
+});
 const statusSchema = z.enum([
   "pending",
   "confirmed",
