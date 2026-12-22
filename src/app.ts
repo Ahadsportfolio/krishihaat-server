@@ -18,9 +18,11 @@ import { userRouter } from "./modules/user/user.route.js";
 
 export const app = express();
 
+const clientOrigin = env.CLIENT_URL.trim().replace(/\/+$/, "");
 const allowedOrigins = new Set([
   "http://localhost:3000",
-  env.CLIENT_URL,
+  "https://ahadsportfolio-krishihaat-client.vercel.app",
+  clientOrigin,
 ].filter(Boolean));
 
 app.use(

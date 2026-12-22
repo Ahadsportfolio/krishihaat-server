@@ -8,11 +8,17 @@ function createAuth(
   database: NonNullable<typeof mongoose.connection.db>,
   secret: string,
 ) {
+  const clientOrigin = env.CLIENT_URL.trim().replace(/\/+$/, "");
+
   return betterAuth({
     database: mongodbAdapter(database),
     baseURL: env.BETTER_AUTH_URL,
     secret,
-    trustedOrigins: [env.CLIENT_URL, "http://localhost:3000"],
+    trustedOrigins: [
+      clientOrigin,
+      "https://ahadsportfolio-krishihaat-client.vercel.app",
+      "http://localhost:3000",
+    ],
     emailAndPassword: {
       enabled: true,
     },
