@@ -1,6 +1,6 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
 
-const batchStatus = ["open", "dispatched", "delivered", "cancelled"] as const;
+export const batchStatusValues = ["open", "dispatched", "delivered", "cancelled"] as const;
 
 const batchSchema = new Schema(
   {
@@ -17,7 +17,7 @@ const batchSchema = new Schema(
     pricePerKg: { type: Number, required: true, min: 1 },
     minOrderKg: { type: Number, required: true, min: 1, validate: Number.isInteger },
     deliveryCharge: { type: Number, required: true, min: 0 },
-    status: { type: String, enum: batchStatus, default: "open" },
+    status: { type: String, enum: batchStatusValues, default: "open" },
     operatorName: { type: String, required: true },
     operatorEmail: { type: String, required: true, index: true, lowercase: true, trim: true },
     farmName: { type: String, required: true },

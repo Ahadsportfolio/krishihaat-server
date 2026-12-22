@@ -1,4 +1,10 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose";
+import {
+  Schema,
+  model,
+  models,
+  type InferSchemaType,
+  type Model,
+} from "mongoose";
 
 export const cropCategories = [
   "Fruit",
@@ -25,5 +31,5 @@ cropSchema.index({ name: 1 }, { unique: true });
 cropSchema.index({ category: 1, isActive: 1 });
 
 export type Crop = InferSchemaType<typeof cropSchema>;
-export const Crop =
-  models.Crop || model<Crop>("Crop", cropSchema);
+export const Crop: Model<Crop> =
+  (models.Crop as Model<Crop> | undefined) ?? model<Crop>("Crop", cropSchema);
