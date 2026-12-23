@@ -19,6 +19,12 @@ function createAuth(
       "https://ahadsportfolio-krishihaat-client.vercel.app",
       "http://localhost:3000",
     ],
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+        secure: env.NODE_ENV === "production",
+      },
+    },
     emailAndPassword: {
       enabled: true,
     },
