@@ -9,10 +9,12 @@ function createAuth(
   secret: string,
 ) {
   const clientOrigin = env.CLIENT_URL.trim().replace(/\/+$/, "");
+  const authBaseURL = env.BETTER_AUTH_URL ?? env.SERVER_URL;
+  const usesSecureCookies = new URL(authBaseURL).protocol === "https:";
 
   return betterAuth({
     database: mongodbAdapter(database),
-    baseURL: env.BETTER_AUTH_URL,
+    baseURL: authBaseURL,
     secret,
     trustedOrigins: [
       clientOrigin,
@@ -21,8 +23,8 @@ function createAuth(
     ],
     advanced: {
       defaultCookieAttributes: {
-        sameSite: env.NODE_ENV === "production" ? "none" : "lax",
-        secure: env.NODE_ENV === "production",
+        sameSite: usesSecureCookies ? "none" : "lax",
+        secure: usesSecureCookies,
       },
     },
     emailAndPassword: {
